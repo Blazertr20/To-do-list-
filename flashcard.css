@@ -5,37 +5,208 @@
   --input-color: #edeef0;
 }
 
+* {
+    font-family: "American Typewriter", serif;
+    box-sizing: border-box;
+}
 
 body {
-    font-family: "American Typewriter", serif;
     display: flex;
     justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background: linear-gradient(135deg, var(--accent-color), var(--base-color));
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
     margin: 0;
-    overflow: hidden;
+     background-image: url("icons/backdrop.jpg");
+    overflow-x: auto;
 
 }
 
 .flashcard-container {
     text-align: center;
     background-color: white;
-    padding: 48px;
+    padding: 32px;
     border-radius: 20px;
     box-shadow: 0 0 15px var(--text-color);
-    max-width: 360px;
-    margin-bottom: 60px;
+    width: 100%;
+    max-width: 420px;
+    color: var(--text-color);
+}
+
+.flashcard-container h2 {
+    color: var(--base-color);
+    margin-bottom: 20px;
+}
+
+/*Making mode*/
+
+#quiz-title-input,
+#new-question,
+#new-answer {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: #222;
+    background: #f9f9f9;
+}
+
+#quiz-title-input {
+    font-weight: bold;
+    font-size: 17px;
+    text-align: center;
+    border: 2px solid var(--accent-color);
+    margin-bottom: 16px;
+
+}
+
+#quiz-title-input:focus,
+#new-question:focus,
+#new-answer:focus {
+    outline: none;
+    border-color: var(--base-color);
+    box-shadow: 0 0 5px rgba(74, 95, 196, 0.3);
+}
+
+.btn-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+
+}
+
+button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 25px;
+    background-color: var(--base-color);
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+
+}
+
+button:hover { background-color: var(--base-color);}
+button:active { transform: scale(0.95);}
+
+/*card list*/
+
+#Card-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    border-top: 1px solid #ddd;
+    padding-top: 15px;
+    text-align: left;
+
+}
+
+#Card-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f4f4f4;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    border-left: 4px solid var(--accent-color);
+    font-weight: 500;
+
+}
+
+.delete-btn {
+    background: transparent;
+    color: #850816;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 4px;
+
+}
+
+.delete-btn:hover {
+    background: #f8d7da;
+    color: #850816;
+    transform: scale(1.1);
+
+}
+
+/*list of saved deck*/
+
+#saved-decks {
+    margin-top: 25px;
+    border-top: 2px dashed #ccc;
+    padding-top: 15px;
+    text-align: left;
+
+}
+
+#saved-decks h3 {
+    color: var(--base-color);
+    font-size: 16px;
+    margin-bottom: 10px;
+
+}
+
+#saved-decks-list {
+    list-style: none;
+    padding: 0;
+
+}
+
+#saved-decks-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f9f9f9;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    border-left: 4px solid #4caf50;
+    font-weight: 500;
+
+}
+
+.load-btn,
+.delete-saved-btn {
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-family:inherit;
+    cursor: pointer;
+    margin-left: 4px;
+
+}
+
+.load-btn {background: var(--base-color); color: #fff; }
+.load-btn:hover {background: #003080; }
+
+.delete-saved-btn {background: #850816; color: #fff; }
+.delete-saved-btn:hover {background: #a30d1e;}
+
+#card-progress {
+    text-align: right;
+    color: var(--base-color);
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 14px;
 }
 
 .flashcard {
-    width: 90%;
-    height: 180px;
+    width: 100%;
+    height: 200px;
     position: relative;
     transform-style: preserve-3d;
     transition: transform 0.6s;
-    margin: 0 auto;
-
+    margin: 0 auto 20px;
+    cursor: pointer;
 }
 
 .flashcard.is-flipped {
@@ -44,42 +215,38 @@ body {
 
 .flashcard div {
     position: absolute;
-    width: 100%;
-    height: 70%;
+    inset: 0;
     backface-visibility: hidden;
     border-radius: 15px;
     background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
     display: flex;
     justify-content: center;
     align-items: center;
-    text-align: center;
     padding: 20px;
-    box-shadow: 0 4px 8px var(--text-color);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
     font-size: 1.1em;
+    text-align: center;
 
 }
 
-.back {
+/*text on both faces*/
+.flashcard div a{
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/*rotation :))*/
+.flashcard .back {
     transform: rotateY(180deg);
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
 }
 
-button {
-    margin: 10px;
-    padding: 12px 25px;
-    border: none;
-    border-radius: 25px;
-    background-color: #ff5722;
-    color: white;
-    font-size: 1.1em;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s;
-
-}
-
-button:hover {
-    background-color: #e64a19;
-}
-
-button:active {
-    transform: scale(0.95);
+#flip-timer {
+    text-align: right;
+    color: var(--accent-color);
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
 }
