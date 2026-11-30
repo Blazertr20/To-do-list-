@@ -6,6 +6,8 @@ let flipStart = 0;
 let flipElapsed = 0;
 let flipStopped = true;
 let thinkTimes = [];
+let knownCount = 0;
+let missedCount = 0;
 
 
 const creatorView = document.getElementById("creator-view");
@@ -23,6 +25,8 @@ const answerEl = document.getElementById("answer");
 const cardProgress = document.getElementById("card-progress");
 const studyTitle = document.getElementById("study-title");
 const flipTimerEl = document.getElementById("flip-timer");
+const resultsScreen = document.getElementById("results-screen");
+const resultsText = document.getElementById("results-text");
 
 
 function shuffleArray(array){
@@ -32,6 +36,29 @@ function shuffleArray(array){
     }
     return array;
 }
+
+//flip button
+document.getElementById("flip-card").addEventListener("click", () =>{
+    flashcardEl.classList.toggle("is-flipped");
+    if(flashcardEl.classList.contains("is-flipped")){
+        stopFlipTimer();
+    } else {
+        startFlipTimer();
+    }
+});
+
+
+//click to flip
+
+flashcardEl.addEventListener("click", () => {
+    flashcardEl.classList.toggle("is-flipped");
+    if(flashcardEl.classList.contains("is-flipped")){
+        stopFlipTimer();
+
+    }else {
+        startFlipTimer();
+    }
+});
 
 //taking mode
 
@@ -56,6 +83,11 @@ function startStudy(){
     studyDeck = cards.map(c => ({...c}));
     studyTitle.textContent = quizTitleInput.value.trim() || "Flashcard Quiz";
 
+    document.getElementById("creator-frills").style.display = "none";
+    document.getElementById("study-frills").style.display = "inline-block";
+    creatorView.style.display ="none";
+    studyView.style.display = "block";
+
     //switch modes
     creatorView.style.display = "none";
     studyView.style.display = "block";
@@ -78,13 +110,15 @@ function startFlipTimer(){
 }
 
 function stopFlipTimer(){
-    if(flipStopped) return;
-    clearInterval(flipTimerInterval);
-    flipElapsed = (Date.now() - flipStart) / 1000;
-    thinkTimes[currentCardIndex] = flipElapsed;
-    flipTimerEl.textContent = `Thought for ${flipElapsed.toFixed(1)}s`;
-    flipStopped = true;
+   if(flipStopped) return;
+   clearInterval(flipTimerInterval);
+   flipElapsed = (Date.now() - flipStart) / 1000;
 
+   if(thinkTimes[currentCardIndex] === null){
+    thinkTimes[currentCardIndex] = flipElapsed; 
+   }
+   flipTimerEl.textContent = `Thought for ${flipElapsed.toFixed(1)}s`;
+   flipStopped = true;
 }
 
 function resetFlipTimer(){
@@ -135,19 +169,6 @@ function updateCardList(){
     cardCountEl.textContent = `${cards.length} card${cards.length === 1 ? "" : "s"}`;
 }
 
-//flip button
-
-document.getElementById("flip-card").addEventListener("click", () => {
-    flashcardEl.classList.toggle("is-flipped");
-    stopFlipTimer();
-});
-
-//click to flip
-
-flashcardEl.addEventListener("click", () => {
-    flashcardEl.classList.toggle("is-flipped");
-    stopFlipTimer();
-});
 
 document.getElementById("next-card").addEventListener("click", () => {
     currentCardIndex = (currentCardIndex + 1) % studyDeck.length;
@@ -166,7 +187,9 @@ document.getElementById("shuffle-card").addEventListener("click", () => {
 });
 
 document.getElementById("back-to-creator").addEventListener("click", () => {
-    clearInterval(flipTimerInterval);
+    document.getElementById("study-frills").style.display = "none";
+    document.getElementById("creator-frills").style.display = "inline-block";
+    stopFlipTimer();
     studyView.style.display = "none";
     creatorView.style.display = "block";
 });
@@ -240,14 +263,6 @@ saveDeckBtn.addEventListener("click", () => {
     renderSavedDecks();
 });
 
-flashcardEl.addEventListener("click", () => {
-    flashcardEl.classList.toggle("is-flipped");
-    if(flashcardEl.classList.contains("is-flipped")){
-        stopFlipTimer();
-    } else {
-        startFlipTimer();
-    }
-});
 
 studyView.style.display = "none";
 

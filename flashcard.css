@@ -12,14 +12,30 @@
 
 body {
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
     min-height: 100vh;
     padding: 40px 20px;
     margin: 0;
-     background-image: url("icons/backdrop.jpg");
+    background-image: url("icons/backdrop.jpg");
+    background-size: cover;
+    background-position: center;
     overflow-x: auto;
 
+}
+
+.frills {
+    position: relative;
+    border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAYAAAAcaxDBAAAC/UlEQVR4Aeya0W0bQQxEN+rK/27KFaSp/KesRBaCQPs22smAPPkSj2EZojgc8t6tCQn2ZZzs6+X17YfzONn443RAzwbInSdAXWJCH6ACkJtegDr762+0aiB6UP/929cv9w/mVb3Ss96N6b8ApSCxRyBAPV5SHaASkSeQQO/315+eq3ZqJ7GePdy820/5q3lYL4GyIPGeQIDu+djZALWR7QtsoC+vb9Nn7b29n1U7kHm/w76i6m8D3Y+TbIA2n4EAfTbQ6k5pnvfpdu7154Q236IADdBmAs12h59Q9Vn4o/PNPPM3pQDtJtDsd/ivfPO8p7dbgKqdpq6I9b/ex/3+/H+2vLoe5jk/8wtQChJ7BALU4yXVASoReYJ2oGpncjy1k7rznI/zVON2oNWB/vX6AG2+gwF6NNDqjuHOq/pVr5f9OZ/rTz/W54SSSDEO0CJAlgcoiRTji9oJ7s6hn1t/dz0tT9mf86kmrKeefjmhJFSMA7QIkOUBSiLFeAGqdobqx3ruGFXfnWd/zuf2U/ULULdB9DOBAJ15lKMALSOcDRag3DmzXEesVztHO9YU7M/5XHdVvwB1G0Q/EwjQmUc5CtAywtngwh0zp8dQO4N6+rn19DPjRc7+nG8pwAusR3rQLyeUhIpxgBYBsjxASaQYL0C5E1x/7pyqn9ufevbnfNSrmH7UL0ApSOwRCFCPl1QHqETkCdqBcseonfXsPOfzcGl1O1Dd8v9WBGjz/Q3Qo4Gqnab6s54762z5MYa6pCnP+afkNcgJvULo/A7QTppXrwC9Quj8Phyo2jkfne+E+e51OND3Jp/pEaDNdztAnw2U7yOb+5/ezr3+nNDmWxqgAdpMoNnOPqHuTnHnpb+KXX+lZ78H+ocv20AfOiVxIxCgNwx9PwK0j+XNSQLlZ23GN5fND+4kxixV/ipPf8bsx5j+jKlnLIGyIPGeQIDu+djZALWR7QsWoNw51Xjffiz/X0m92mGcj/WMqa/G9F+AUpDYIxCgHi+pDlCJyBP8BAAA//8tOlIBAAAABklEQVQDAEelyGFWhJjpAAAAAElFTkSuQmCC") 28 /  28px / 0 round;
+    border-width: 28px;
+    border-style: solid;
+    display: inline-block;
+    padding: 15px 0;
+    overflow: visible;
+    z-index: 1;
+    min-width: 280px;
+    max-width: 90vw;
 }
 
 .flashcard-container {
@@ -69,6 +85,10 @@ body {
     outline: none;
     border-color: var(--base-color);
     box-shadow: 0 0 5px rgba(74, 95, 196, 0.3);
+}
+
+#study-view{
+    display: none;
 }
 
 .btn-row {
@@ -249,4 +269,45 @@ button:active { transform: scale(0.95);}
     font-size: 14px;
     margin-bottom: 14px;
     font-variant-numeric: tabular-nums;
+}
+
+.rating-buttons {
+    position: absolute;
+    bottom: 15px;
+    display: flex;
+    gap: 10px;
+    display: none;
+}
+
+
+.missed-btn {background-color:#850816;}
+.missed-btn:hover {background-color: #a30d1e;}
+
+.got-btn {background-color: #4caf50; }
+.got-btn:hover {background-color: #388e3c;}
+
+.flashcard.is-flipped .rating-buttons {
+    display: flex;
+}
+
+.flashcard .back {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 40px;
+}
+
+#results-screen {
+    display: none;
+    padding: 20px;
+    background: white;
+    border-radius: 15px;
+    text-align: center;
+}
+
+#restart-study-btn {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--base-color);
+    margin: 20px 0;
 }
