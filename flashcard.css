@@ -233,7 +233,8 @@ button:active { transform: scale(0.95);}
     transform: rotateY(180deg);
 }
 
-.flashcard div {
+.flashcard .front,
+.flashcard .back {
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
@@ -246,10 +247,10 @@ button:active { transform: scale(0.95);}
     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
     font-size: 1.1em;
     text-align: center;
-
 }
 
 /*text on both faces*/
+
 .flashcard div a{
     color: var(--text-color);
     text-decoration: none;
@@ -298,16 +299,83 @@ button:active { transform: scale(0.95);}
 
 #results-screen {
     display: none;
-    padding: 20px;
-    background: white;
-    border-radius: 15px;
     text-align: center;
+    padding: 20px 0;
+}
+
+#results-screen h2 {
+    color: var(--base-color);
+    margin-bottom: 10px;
+}
+
+#results-text {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 20px;
 }
 
 #restart-study-btn {
-    margin-top: 20px;
     font-size: 18px;
-    font-weight: bold;
+    padding: 12px 30px;
+}
+
+.results-back-btn {
+    margin-top: 10px;
+    background: transparent;
     color: var(--base-color);
-    margin: 20px 0;
+    border: 2px solid var(--base-color);
+
+}
+
+#study-missed-btn {
+    display: none;
+
+}
+
+.study-stats {
+    background: #f4f6fb;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin: 15px 0 20px;
+    text-align: left;
+
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 15px;
+    color: var(--text-color);
+
+}
+
+.stat-row strong {
+    color: var(--base-color);
+    font-variant-numeric: tabular-nums;
+
+}
+
+.results-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+
+}
+
+.home-btn {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--base-color);
+    color: #fff;
+    text-decoration:none;
+    font-weight: 600;
+    font-size: 16px;
+    font-family: "American Typewriter", serif;
+    padding: 12px 30px;
+    border-radius: 9px;
+    z-index: 2000;
 }

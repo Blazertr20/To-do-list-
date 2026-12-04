@@ -8,6 +8,8 @@ let flipStopped = true;
 let thinkTimes = [];
 let knownCount = 0;
 let missedCount = 0;
+let studySessionStart = 0;
+let missedCards = [];
 
 
 const creatorView = document.getElementById("creator-view");
@@ -29,12 +31,21 @@ const resultsScreen = document.getElementById("results-screen");
 const resultsText = document.getElementById("results-text");
 
 
+
 function shuffleArray(array){
     for(let i = array.length - 1; i > 0; i--){
         const j = Math.floor(Math.random() * (i + 1));
         [array[i], array[j]] = [array[j], array[i]];
     }
     return array;
+}
+
+function formatTime(seconds) {
+    seconds = Math.round(seconds);
+    if (seconds < 60) return `${seconds}`;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}m ${s}s`;
 }
 
 //flip button
@@ -83,16 +94,52 @@ function startStudy(){
     studyDeck = cards.map(c => ({...c}));
     studyTitle.textContent = quizTitleInput.value.trim() || "Flashcard Quiz";
 
+    knownCount = 0;
+    missedCount = 0;
+    missedCards = [];
+    studySessionStart = Date.now();
+
+
     document.getElementById("creator-frills").style.display = "none";
     document.getElementById("study-frills").style.display = "inline-block";
     creatorView.style.display ="none";
+    resultsScreen.style.display ="none";
+    flashcardEl.style.display = "block";
     studyView.style.display = "block";
 
-    //switch modes
-    creatorView.style.display = "none";
-    studyView.style.display = "block";
+    document.querySelector("#study-view .btn-row").style.display = "flex";
+    
     thinkTimes = new Array(studyDeck.length).fill(null);
     showCard();
+}
+
+
+document.getElementById("got-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    knownCount++;
+    advanceCard();
+});
+
+document.getElementById("missed-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    missedCount++;
+    const currentCard = studyDeck[currentCardIndex];
+    studyDeck.push(currentCard);
+    thinkTimes.push(null);
+    missedCards.push(currentCard);
+
+    document.getElementById("card-progress").textContent = `Card ${currentCardIndex + 1} / ${studyDeck.length}`;
+    advanceCard();
+});
+
+function advanceCard(){
+    currentCardIndex++;
+
+    if(currentCardIndex >= studyDeck.length) {
+        showResults();
+    } else {
+        showCard ();
+    }
 }
 
 function startFlipTimer(){
@@ -169,11 +216,42 @@ function updateCardList(){
     cardCountEl.textContent = `${cards.length} card${cards.length === 1 ? "" : "s"}`;
 }
 
+function showResults() {
+    clearInterval(flipTimerInterval);
 
-document.getElementById("next-card").addEventListener("click", () => {
-    currentCardIndex = (currentCardIndex + 1) % studyDeck.length;
-    showCard();
+    flashcardEl.style.display = "none";
+    document.querySelector("#study-view .btn-row").style.display ="none";
+    cardProgress.style.display = "none";
+    flipTimerEl.style.display = "none";
+
+    const uniqueCards = cards.length;
+    const firstTryKnown = uniqueCards - missedCount;
+
+    resultsText.textContent = `You knew ${firstTryKnown} out of ${uniqueCards} cards on the first try!`;
+
+    const totalMs = Date.now() - studySessionStart;
+    const totalSec = totalMs / 1000;
+    document.getElementById("total-time").textContent = formatTime(totalSec);
+    
+    const recorded = thinkTimes.filter(t => t !== null);
+    if (recorded.length > 0) {
+        const avg = recorded.reduce((sum, t) => sum + t, 0) / recorded.length;
+        document.getElementById("avg-time").textContent = formatTime(avg);
+    } else {
+        document.getElementById("avg-time").textContent = "-";
+    }
+
+    document.getElementById("study-missed-btn").style.display =
+    missedCount > 0 ? "inline-block" : "none";
+
+    resultsScreen.style.display = "block";
+}
+
+document.getElementById("restart-study-btn").addEventListener("click", () => {
+    startStudy();
 });
+
+document.getElementById("next-card").addEventListener("click", advanceCard);
 
 document.getElementById("prev-card").addEventListener("click", () => {
     currentCardIndex = (currentCardIndex-1 + studyDeck.length) % studyDeck.length;
@@ -263,8 +341,24 @@ saveDeckBtn.addEventListener("click", () => {
     renderSavedDecks();
 });
 
+document.getElementById("results-back-btn").addEventListener("click", () => {
+    document.getElementById("study-frills").style.display = "none";
+    document.getElementById("creator-frills").style.display = "inline-block";
+    resultsScreen.style.display = "none";
+    studyView.style.display = "none";
+    creatorView.style.display = "block";
+});
 
 studyView.style.display = "none";
+resultsScreen.style.display = "none";
+
+document.getElementById("study-missed-btn").addEventListener("click", () => {
+    if(missedCards.length === 0) return;
+    
+    cards = missedCards.map(c => ({...c}));
+    updateCardList();
+    startStudy();
+})
 
 updateCardList();
 renderSavedDecks();

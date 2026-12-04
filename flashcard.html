@@ -66,10 +66,28 @@
     <div id="results-screen">
         <h2>Deck finished</h2>
         <p id="results-text">You knew 0 out of 0 cards.</p>
-        <button id="restart-study-btn">Study Again</button>
+
+        <div class="study-stats">
+            <div class="stat-row">
+                <span>Total study time</span>
+                <strong id="total-time">0s</strong>
+            </div>
+            <div class="stat-row">
+                <span>Average think time</span>
+                <strong id="avg-time">0s</strong>
+            </div>
+        </div>
+        
+        <div class="results-actions">
+            <button id="restart-study-btn">Study Again</button>
+            <button id="study-missed-btn">Study Missed Cards</button>
+            <button id="results-back-btn" class="results-back-btn">Back to Creator</button>
+        </div>
+       
     </div>
 </div>
 </div>
+<a href="todo.html" class="home-btn"> Home </a>
   
     <script src="flashcard.js"></script>
 </body>
