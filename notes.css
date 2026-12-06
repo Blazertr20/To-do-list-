@@ -12,35 +12,63 @@
     box-sizing: border-box;
 }
 
-.container{
+body {
+   background-image: url("icons/backdrop.jpg");
+   background-size: cover;
+   background-position: center;
+   min-height: 100vh;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   margin: 0;
+   position: relative;
+   padding: 20px;
+   overflow-x: auto;
+}
+
+.container {
     width: 100%;
     min-height: 100vh;
-    background: linear-gradient();
     color: #fff;
     padding-top: 4%;
-    padding-left: 10%;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.container button {
+    display: flex;
+    align-items: center;
+    background-color: var(--base-color);
+    color: #fff;
+    font-size: 18px;
+    outline: 0;
+    border: 0;
+    border-radius: 40px;
+    padding: 15px 30px;
+    margin: 30px 0 30px;
+    cursor: pointer;
+    font-weight: bold;
 }
 
 .container h1{
     display:  flex;
     align-items: center;
-    font-size: 35px;
+    font-size: 50px;
     font-weight: 600;
+    margin-bottom: 10px;
 }
 
 .container h1 img{
     width: 60px;
 }
 
-.container button img{
-    width: 25px;
-    margin-right: 8px;
-}
 
 .container button{
     display: flex;
     align-items: center;
-    background-image: url("icons/backdrop.jpg");
+    background-color: var(--base-color);
     color: #fff;
     font-size: 16px;
     outline: 0;
@@ -52,8 +80,57 @@
 
 }
 
-.input-box{
+.container button img {
+    width: 20px;
+    height: 20px;
+    margin-rigth: 10px
+}
+
+.frills {
+    border-style: solid;
+    border-width: 30px;
+    border-image:  url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAYAAAAcaxDBAAACqUlEQVR4Xu2bQVIEIQxF7WO591KewEu591haLglV8+pXEmB6vtuEJrz8ZIBur7fD/t4/Pn+VkH6+vy7Fv9v3qGD+F2ugxSk3UAMdCEwlryqEeFKPo/nieNU/xkfjaT3RHuMzUJVg8DdQcRdBvA10N9BsD6QMU0+i8d09kXqwrFADHZHGBBooSF4VkIGeBrS6Z1GP3G2nfXBaoQY6Xt4YqCh5K1QERu7lQGnCV7fLJf/qwGj9BkqERLuBisDIfTlQtanT0a7aTsDIbqC7b5soQ2S3QpszWF2y2YSRIMiOJU/3f+oEpwGkBKjri/74Xl49u1PAp9sNNLSobMIM9O5As++ISCFZu9rC1PWU91A1gCwgdbyBqsTA30CfHWh1BmkfWsxrehzNX73e8m+b1G2LgQIBAw2AqkuASu52CiWApDgCQl9i0PhqO62Xtn00/iIHAx3/KYJ4GWjyN2G6bSLiVmhSodTzsgmg53f3TFUgFG/kMZW8+gC1idPzDTQQIAUYqLhPNVB4KUeAqERXK5Liod8AtYX5V158q6sKyvtQ70OpqB/b20s+Tq9OqPac1T2VLmeq1+v7ULGnkoAM1EC1Hrq95Lt7qoaj3ru6Z077UAq5OwCav9revR5/6CBmjHYpBno6UDqqnW4nvssVejowis9A7/45IyngdHu5QrPbCjqaqRvt7gQQQLLH+MqPngYqvuKgjBmogaoaGfyXl3wq2icYbKDFSTJQAy0mUPw4WaG0DyyO77jH0foNVEyZgYrAyN1AiZBobwca4+k++9P6V89PdxF4lqcL1dUL2p1QAyWJB7sqoPSv/G6F7J4/rVAxwZO7mnH1tor8VycAe6iBPiYgl7yBGujDbw26dyX4oUNWoep4dcHUo9X5s/4GmiUYxhuogY4ETiv5P29JyA1Ux5edAAAAAElFTkSuQmCC') 60 /  60px / 0 round;
+    border-image-slice: 30;
+    border-image-repeat: round;
+    border-image-outset: 0;
+    border-image-width: 1;
     position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: 30px auto;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+
+}
+
+.input-box{
+    width:  100%;
+    min-height: 400px;
+    background: #fff;
+    color: #333;
+    font-size: 18px;
+    padding: 40px 40px 60px 40px;
+    margin: 0;
+    outline: none;
+    border-radius: 10px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    box-sizing: border-box;
+
+}
+
+.delete-btn {
+    position: absolute;
+    width: 25px;
+    bottom: 15px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.input-box img {
+    position: absolute;
     width: 25px;
     bottom: 15px;
     right: 15px;

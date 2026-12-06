@@ -6,15 +6,18 @@
         <link rel="stylesheet" href="notes.css">
     </head>
     <body>
-        <div class="container">
-            <h1><img src="sticky-note.png"> Imole Notes</h1>
-            <button><img src="edit.png">Create notes</button>
-            <div class="notes-container">
-               <!--<p contenteditable="true" class="input-box">
-                    <img src="delete.png">
-                </p>--> 
-            </div>
+       <div>
+        <h1>Imole Notes</h1>
+        <button class="btn"><img src="icons/edit.png">Create notes</button>
+        <div class="notes-container"></div>
+       </div>
+
+       <template id="note-template">
+        <div class="note-wrapper frills">
+            <div class="input-box" contenteditable="true"></div>
+            <img src="icons/delete.png" alt="delete" class="delete-btn">
         </div>
+       </template>
         <script src="notes.js"></script>
     </body>
 </html>
