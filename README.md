@@ -19,14 +19,13 @@ My first website and my first attempt at JavaScript. Please be nice, have mercy 
 - Spider is here 
 -pomodoro has modes now , focus and break
 -Quiz maker and taker
+-notes app
 
 ## Latest Update
--Added the quiz maker
--The quizzes you make are stored locally
--you can play a previously made quiz you saved
--you can delete questions
--imole is working too
--link back to the to-do list page through the home btn
+-Added the notes app
+-You can write notes
+-the notes are seperate and can be given titles and tags
+-search feature so u can find old notes
 
 ## Some Yap
 I'm someone who was into HTML/CSS from 2022–2023. I entered a robotics competition that has lasted from 2023–2026, working almost exclusively with C++. 
