@@ -1,5 +1,5 @@
 :root{
-    --accent-colorr: #4a5fc4;
+    --accent-color: #4a5fc4;
     --base-color: #002765;
     --text-color: #2E2B41;
     --input-color: #edeef0;
@@ -18,42 +18,24 @@ body {
    background-position: center;
    min-height: 100vh;
    display: flex;
-   justify-content: center;
+   flex-direction: column;
    align-items: center;
    margin: 0;
-   position: relative;
    padding: 20px;
    overflow-x: auto;
 }
 
 .container {
     width: 100%;
-    min-height: 100vh;
     color: #fff;
     padding-top: 4%;
-    padding-left: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-.container button {
+.container h1 {
     display: flex;
-    align-items: center;
-    background-color: var(--base-color);
-    color: #fff;
-    font-size: 18px;
-    outline: 0;
-    border: 0;
-    border-radius: 40px;
-    padding: 15px 30px;
-    margin: 30px 0 30px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.container h1{
-    display:  flex;
     align-items: center;
     font-size: 50px;
     font-weight: 600;
@@ -64,8 +46,7 @@ body {
     width: 60px;
 }
 
-
-.container button{
+.container button {
     display: flex;
     align-items: center;
     background-color: var(--base-color);
@@ -77,14 +58,16 @@ body {
     padding: 15px 25px;
     margin: 30px 0 20px;
     cursor: pointer;
-
+    font-weight: bold;
 }
 
 .container button img {
     width: 20px;
     height: 20px;
-    margin-rigth: 10px
+    margin-right: 10px;
 }
+
+
 
 .frills {
     border-style: solid;
@@ -97,7 +80,7 @@ body {
     position: relative;
     width: 100%;
     max-width: 900px;
-    margin: 30px auto;
+    margin: 15px auto;
     background: transparent;
     display: flex;
     flex-direction: column;
@@ -105,13 +88,17 @@ body {
 
 }
 
+
 .input-box{
     width:  100%;
     min-height: 400px;
+    resize: none;
+    overflow-y: auto;
     background: #fff;
     color: #333;
     font-size: 18px;
-    padding: 40px 40px 60px 40px;
+    padding: 40px 40px 80px 40px;
+    font-size: 16px;
     margin: 0;
     outline: none;
     border-radius: 10px;
@@ -121,12 +108,107 @@ body {
 
 }
 
+.note-title-input {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: var(--base-color);
+    color: #fff;
+    border: none;
+    border-radius: 10px 10px 0 0;
+    outline: none;
+    margin-bottom: -10px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 2;
+
+
+}
+
+.note-title-input::placeholder {
+    color: #a0b4d6;
+}
+
+.button-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+    position: relative;
+}
+
+.save-note-btn {
+    background-color: var(--base-color);
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
 .delete-btn {
     position: absolute;
     width: 25px;
-    bottom: 15px;
+    bottom: 25px;
+    right: 25px;
     cursor: pointer;
     z-index: 10;
+}
+.saved-notes-section {
+    background: rgba(255, 255, 255, 0.9);
+    max-width: 95%;
+    padding: 15px;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 600px;
+    margin-top: 20px;
+    color: #333;
+}
+
+.saved-notes-section h2 {
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+#saved-notes-list {
+    list-style: none;
+}
+
+#saved-notes-list li {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   background: #f0f0f0;
+   padding: 10px 15px;
+   margin-bottom: 10px;
+   border-radius: 8px;
+   border-left: 5px solid var(--base-color);
+   flex-direction: row;
+    gap: 10px;
+}
+
+#saved-notes-list button {
+    margin-left: 10px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #fff;
+}
+
+#saved-notes-list li div {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.load-btn {
+    background-color: var(--base-color);
+}
+
+.delete-saved-btn {
+    background-color: #cc0000;
 }
 
 .input-box img {
@@ -135,4 +217,255 @@ body {
     bottom: 15px;
     right: 15px;
     cursor: pointer;
+}
+
+.note-tag-input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    background-color: #f4f5f7;
+    color: #333;
+    border: none;
+    border-bottom: 2px solid #ddd;
+    outline: none;
+    box-sizing: border-box;
+    margin-bottom: -10px;
+    position: relative;
+    z-index: 2;
+    
+}
+
+.note-tag-input::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+/*tag styling*/
+
+.tag-badge {
+    background-color: var(--base-color);
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+
+}
+
+.tag-badge:hover {
+    background-color: var(--accent-color);
+}
+
+#search-bar {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 16px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    outline: none;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+#search-bar:focus {
+    border-color: var(--base-color);
+}
+
+#toast-container {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+    pointer-events: none;
+ 
+}
+
+.toast {
+    background-color: #002765;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(20px);
+    font-weight: bold;
+}
+    
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.error {
+    background-color: #cc0000;
+}
+
+@media (max-width: 768) {
+    .container h1{
+        font-size: 36px;
+    }
+    .container button {
+        padding: 12px 20px;
+        font-size:14px;
+        margin: 15px 0;
+    }
+
+    .frills{
+        border-width: 15px;
+        max-width: 100%;
+        margin: 15px auto;
+    }
+
+    .input-box {
+        min-height: 300px;
+        padding: 20px 20px 60px 20px;
+        font-size: 16px;
+    }
+
+    .note-title-input {
+        font-size: 18px;
+        padding: 12px;
+    }
+
+    .note-tag-input {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+
+    #saved-notes-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    #saved-notes-list li div {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.button-group .btn {
+    margin: 0;
+}
+
+#clear-all-btn {
+    background-color: #cc0000;
+}
+
+#clear-all-btn:hover {
+    background-color: #990000;
+}
+
+.note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding: 0 5px;
+}
+
+.word-count {
+    color: var(--text-color);
+    font-size: 14px;
+    font-weight:  bold;
+}
+
+.button-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 0;
+    position: relative;
+    flex-grow: 1;
+    margin-right: 40px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    color: #333;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0;}
+    to { tranform: scale(1); opacity: 1;}
+}
+
+/*close button*/
+
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #888;
+
+}
+
+.close-btn:hover {
+    color: #cc0000;
+}
+
+.shortcut-list {
+    list-style: none;
+    margin-top: 20px;
+}
+
+.shortcut-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 16px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.shortcut-list li:last-child {
+    border-bottom: none;
+}
+
+kbd {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-family: monospace;
+    font-weight: bold;
+    box-shadow: 0 2px 0 #ccc;
+    margin-right:5px;
 }
