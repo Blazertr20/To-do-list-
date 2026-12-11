@@ -1,5 +1,5 @@
 const notesContainer = document.querySelector(".notes-container");
-const createBtn = document.querySelector(".btn");
+const createBtn = document.getElementById("create-note-btn");
 const noteTemplate = document.getElementById("note-template");
 const savedNotesList = document.getElementById("saved-notes-list");
 const searchBar = document.getElementById("search-bar");
@@ -134,8 +134,13 @@ createBtn.addEventListener("click", function() {
 notesContainer.addEventListener("click", function(e) {
     if(e.target.tagName == "IMG" && e.target.classList.contains("delete-btn")) {
         const wrapper = e.target.parentElement;
+        
+        if(wrapper.id === "project-links-box") {
+            wrapper.remove();
+            return;
+        }
+        
         const i = Number(wrapper.dataset.index);
-
         notes.splice(i, 1);
         renderAllNotes();
         saveNotes();
@@ -264,6 +269,43 @@ clearAllBtn.addEventListener("click", function() {
     }
 });
 
+//shortcuts project links
+const helpBtn = document.getElementById("help-btn");
+const projectTemplate = document.getElementById("project-template");
+const myProjects = [
+    {name: "Home aka to-do list", link: "todo.html"},
+    {name: "Pomodoro", link: "pomodoro.html"},
+    {name: "Quizmaker", link: "quizlet.html"},
+    {name: "Flashcards", link: "flashcard.html"},
+    {name: "About the creator", link:"about.html"}
+];
+
+helpBtn.addEventListener("click", function() {
+    if(document.getElementById("project-links-box")) {
+        showToast("Project box is open already!", true);
+        return;
+    }
+    const clone = projectTemplate.content.cloneNode(true);
+    const wrapper = clone.querySelector(".note-wrapper");
+    wrapper.id = "project-links-box";
+    const list = clone.querySelector("#project-links-list");
+
+    myProjects.forEach(project => {
+        const li = document.createElement("li");
+        li.classList.add("project-item");
+
+
+        const a =document.createElement("a");
+        a.href = project.link;
+        a.textContent = project.name;
+        a.classList.add("project-link");
+        li.appendChild(a);
+        list.appendChild(li);
+    });
+
+
+    notesContainer.appendChild(clone);
+});
 
 
 loadNotes();

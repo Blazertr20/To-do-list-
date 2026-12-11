@@ -10,7 +10,7 @@
         <h1>Imole Notes</h1>
         <div class="button-group">
             <button class="btn" id="help-btn" > Shortcuts</button>
-           <button class="btn"><img src="icons/edit.png">Create notes</button> 
+           <button class="btn" id="create-note-btn"><img src="icons/edit.png">Create notes</button> 
            <button class="btn" id="clear-all-btn">Clear All</button>
         </div>
     <div class="notes-container"></div>
@@ -28,6 +28,19 @@
             </div>
             </div>
             
+            <img src="icons/delete.png" alt="delete" class="delete-btn">
+        </div>
+       </template>
+
+       <template id="project-template">
+        <div class="note-wrapper frills">
+            <div class="note-title-input project-header">
+                Project Shortcuts
+            </div>
+
+            <div class="input-box project-body">
+                <ul id="project-links-list" class="project-list"></ul>
+            </div>
             <img src="icons/delete.png" alt="delete" class="delete-btn">
         </div>
        </template>
