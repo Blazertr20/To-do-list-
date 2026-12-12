@@ -308,7 +308,7 @@ body {
     background-color: #cc0000;
 }
 
-@media (max-width: 768) {
+@media (max-width: 768px) {
     .container h1{
         font-size: 36px;
     }
@@ -405,6 +405,9 @@ body {
     align-items: center;
     justify-content: center;
 }
+.modal.open {
+    display: flex;
+}
 
 .modal-content {
     background-color: #fff;
@@ -420,7 +423,7 @@ body {
 
 @keyframes popIn {
     from { transform: scale(0.8); opacity: 0;}
-    to { tranform: scale(1); opacity: 1;}
+    to { transform: scale(1); opacity: 1;}
 }
 
 /*close button*/

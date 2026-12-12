@@ -65,7 +65,7 @@ function makeNoteElement(text, index) {
 // save ur notes
     saveBtn.addEventListener("click", function() {
         if(inputBox.innerText.trim() == "") {
-            alert("Write smth first :))!", true);
+            showToast("Write smth first :))!", true);
             return;
         }
 
@@ -77,8 +77,25 @@ function makeNoteElement(text, index) {
             typedTag = "#" + typedTag;
         }
         const noteText = inputBox.innerText;
+        const i =Number(wrapper.dataset.index);
 
-        savedNotes.push({
+        const existing = notes[i]?.savedNotesList
+        ? savedNotes.find(n => n.id === notes[i].savedId)
+        : null;
+
+        if (existing) {
+            existing.title = noteTitle;
+            existing.tag = typedTag;
+            existing.text = noteText;
+            localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+            showToast(`"${noteTitle} has been updated :)) "`);
+            renderSavedNotes();
+            return;
+
+        }
+
+        const newId = Date.now() + Math.random();
+            savedNotes.push({
             id: Date.now(),
             title: noteTitle,
             tag: typedTag,
@@ -87,10 +104,15 @@ function makeNoteElement(text, index) {
 
     
         localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+        notes[i].savedId = newId;
+        saveNotes();
 
         showToast(`"${noteTitle}" has been saved >_ < `);
         searchBar.value="";
         renderSavedNotes();
+        
+        notes[i].savedId = null;
+        saveNotes();
         
         titleInput.value="";
         tagInput.value = "";
@@ -133,7 +155,7 @@ createBtn.addEventListener("click", function() {
 
 notesContainer.addEventListener("click", function(e) {
     if(e.target.tagName == "IMG" && e.target.classList.contains("delete-btn")) {
-        const wrapper = e.target.parentElement;
+        const wrapper = e.target.closest(.note-wrapper);
         
         if(wrapper.id === "project-links-box") {
             wrapper.remove();
@@ -141,6 +163,7 @@ notesContainer.addEventListener("click", function(e) {
         }
         
         const i = Number(wrapper.dataset.index);
+        if(Number.isNaN(i)) return;
         notes.splice(i, 1);
         renderAllNotes();
         saveNotes();
