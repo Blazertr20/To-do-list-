@@ -14,6 +14,70 @@ function saveNotes() {
     localStorage.setItem("notes", JSON.stringify(notes));
 }
 
+//import-export///
+
+document.getElementById("export-btn").addEventListener("click", () => {
+    if (savedNotes.length === 0) {
+        showToast("Nothing to import yet, lock in first twin!", true);
+        return;
+    }
+    const data = JSON.stringify(savedNotes, null, 2);
+    const blob = new Blob([data], {type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `imole-notes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${savedNotes.length} notes :)) `);
+});
+
+document.getElementById("import-btn").addEventListener("click", () => {
+    document.getElementById("import-input").click();
+});
+
+//when user picks a file mergr it with saved notes
+document.getElementById("import-input").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try{
+            const imported = JSON.parse(reader.result);
+            if(!Array.isArray(imported)) {
+                throw new Error("File is not a not array");
+            }
+
+            //if note id is alerady in saved notes skip
+            const existingIds = new Set(savedNotes.map(n => n.id));
+            const fresh = imported.filter(n => {
+                return n&& typeof n === "object"
+                && typeof n.title === "string"
+                && typeof n.text === "string"
+                && !existingIds.has(n.id);
+            });
+            
+            if (fresh.length === 0) {
+                showToast("No new notes to restore", true);
+                return;
+            }
+            savedNotes.push(...fresh);
+            localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+            renderSavedNotes();
+            showToast(`Restored ${fresh.length} notes :)) `);
+        } catch(err) {
+            showToast ("Invalid file :(( ", true);
+        
+        }
+        e.target.value = "";
+    };
+    reader.onerror = () => {
+        showToast("Couldn't read the file :(( ", true);
+        e.target.value = "";
+    };
+    reader.readAsText(file);
+});
+
 function loadNotes() {
     const saved = localStorage.getItem("notes");
     if(saved == null) {
@@ -21,8 +85,10 @@ function loadNotes() {
     }else{
         notes = JSON.parse(saved);
     }
+
 }
 
+//cuter alerts
 function showToast(message, isError = false) {
     const container = document.getElementById("toast-container");
     const toast = document.createElement("div");
@@ -52,13 +118,23 @@ function makeNoteElement(text, index) {
     const wordCountEl = clone.querySelector(".word-count");
 
     inputBox.innerText = text;
-    wrapper.dataset.index = index;
+    updateWordCount(inputBox, wordCountEl);
+    wrapper.dataset.lastSaved = noteText;
+    wrapper.classList.remove("dirty");
+
+
 
     inputBox.addEventListener("input", function() {
         const i = Number(wrapper.dataset.index);
         notes[i].text = inputBox.innerText;
         saveNotes();
         updateWordCount(inputBox, wordCountEl);
+        if(inputBox.innerText === wrapper.dataset.lastSaved) {
+            wrapper.classList.remove("dirty");
+        } else {
+            wrapper.classList.add("dirty");
+        }
+        
     });
 
    
@@ -79,7 +155,7 @@ function makeNoteElement(text, index) {
         const noteText = inputBox.innerText;
         const i =Number(wrapper.dataset.index);
 
-        const existing = notes[i]?.savedNotesList
+        const existing = notes[i]?.savedId
         ? savedNotes.find(n => n.id === notes[i].savedId)
         : null;
 
@@ -90,13 +166,14 @@ function makeNoteElement(text, index) {
             localStorage.setItem("myNotes", JSON.stringify(savedNotes));
             showToast(`"${noteTitle} has been updated :)) "`);
             renderSavedNotes();
+            wrapper.classList.remove("dirty");
             return;
 
         }
 
         const newId = Date.now() + Math.random();
             savedNotes.push({
-            id: Date.now(),
+            id: newId,
             title: noteTitle,
             tag: typedTag,
             text: noteText
@@ -113,7 +190,8 @@ function makeNoteElement(text, index) {
         
         notes[i].savedId = null;
         saveNotes();
-        
+
+        wrapper.classList.remove("dirty");
         titleInput.value="";
         tagInput.value = "";
     });
@@ -155,7 +233,7 @@ createBtn.addEventListener("click", function() {
 
 notesContainer.addEventListener("click", function(e) {
     if(e.target.tagName == "IMG" && e.target.classList.contains("delete-btn")) {
-        const wrapper = e.target.closest(.note-wrapper);
+        const wrapper = e.target.closest(".note-wrapper");
         
         if(wrapper.id === "project-links-box") {
             wrapper.remove();
@@ -174,26 +252,27 @@ notesContainer.addEventListener("click", function(e) {
 
 function renderSavedNotes(searchTerm = "") {
     savedNotesList.innerHTML = "";
-
     const filteredNotes = savedNotes.filter(note => {
         const term = searchTerm.toLowerCase();
         const matchTitle = note.title.toLowerCase().includes(term);
         const matchTag = note.tag ? note.tag.toLowerCase().includes(term) : false;
         const matchText = note.text.toLowerCase().includes(term);
-
-        return matchTitle || matchTag || matchText
+        return matchTitle || matchTag || matchText;
     });
+    const sortMode = document.getElementById("sort-select").value;
+    const sorted = sortNotes(filteredNotes, sortMode);
 
+    const emptyState = document.getElementById("empty-state");
     if (filteredNotes.length === 0) {
-        const emptyLi = document.createElement("li");
-        emptyLi.textContent = "No notes were found :( ";
-        emptyLi.style.justifyContent = "center";
-        emptyLi.style.color = "#888";
-        savedNotesList.appendChild(emptyLi);
+        savedNotesList.hidden = true;
+        emptyState.hidden = false;
         return;
     }
+   savedNotesList.hidden = false;
+   emptyState.hidden = true;
 
-    filteredNotes.forEach(note => {
+
+    sorted.forEach(note => {
         const li = document.createElement("li");
 
         const infoContainer = document.createElement("div");
@@ -240,7 +319,7 @@ function renderSavedNotes(searchTerm = "") {
 
 //load the notes
 function loadNote(noteObj) {
-    notes.push({ text: noteObj.text});
+    notes.push({ text: noteObj.text, savedId: noteObj.id});
     renderAllNotes();
 
     const allWrappers = notesContainer.querySelectorAll(".note-wrapper");
@@ -257,7 +336,8 @@ function loadNote(noteObj) {
     }
 
     updateWordCount(inputBox, wordCountEl);
-
+    lastWrapper.dataset.lastSaved = noteObj.text;
+    lastWrapper.classList.remove("dirty");
     saveNotes();
     showToast(`Loaded "${noteObj.title}"!`);
 }
@@ -268,7 +348,10 @@ function deleteSavedNote(id) {
     if (!confirm("Are u sure u wanna delete u saved note?")) return;
 
     savedNotes = savedNotes.filter(n => n.id !== id);
+    notes.forEach(n => {if (n.savedId === id) n.savedId = null; });
+
     localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+    saveNotes();
     renderSavedNotes();
 
 }
@@ -278,6 +361,14 @@ searchBar.addEventListener("input", function() {
     renderSavedNotes(searchTerm);
 });
 
+document.getElementById("sort-select").addEventListener("change", () => {
+    renderSavedNotes(searchBar.value);
+});
+document.getElementById("sort-select").addEventListener("change", (e) => {
+    localStorage.setItem("sortMode", e.target.value);
+    renderSavedNotes(searchBar.value);
+});
+ 
 clearAllBtn.addEventListener("click", function() {
     if(confirm("Are u sure u wanna delete all ur notes, urr not gonna get em back")) {
         notes = [];
@@ -292,8 +383,41 @@ clearAllBtn.addEventListener("click", function() {
     }
 });
 
-//shortcuts project links
+//help btn stuff
 const helpBtn = document.getElementById("help-btn");
+const shortcutModal= document.getElementById("shortcut-modal");
+const closeModalBtn = document.getElementById("close-modal");
+
+helpBtn.addEventListener("click", () => {
+    shortcutModal.classList.add("open");
+});
+closeModalBtn.addEventListener("click", () => {
+    shortcutModal.classList.remove("open");
+});
+shortcutModal.addEventListener("click", (e) => {
+   if (e.target === shortcutModal) shortcutModal.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape") {
+        shortcutModal.classList.remove("open");
+        return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n" ) {
+        e.preventDefault();
+        createBtn.click();
+        return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        const wrapper =document.activeElement?.closest?.(".note-wrapper");
+        if(wrapper) {
+            e.preventDefault();
+            wrapper.querySelector(".save-note-btn")?.click();
+        }
+    }
+})
+
+// shortcut project links
+const projectsBtn = document.getElementById("projects-btn");
 const projectTemplate = document.getElementById("project-template");
 const myProjects = [
     {name: "Home aka to-do list", link: "todo.html"},
@@ -303,9 +427,9 @@ const myProjects = [
     {name: "About the creator", link:"about.html"}
 ];
 
-helpBtn.addEventListener("click", function() {
-    if(document.getElementById("project-links-box")) {
-        showToast("Project box is open already!", true);
+projectsBtn.addEventListener("click", function() {
+    if(document.getElementById("project-links-box")){
+        showToast("Project box is open already !", true);
         return;
     }
     const clone = projectTemplate.content.cloneNode(true);
@@ -316,20 +440,49 @@ helpBtn.addEventListener("click", function() {
     myProjects.forEach(project => {
         const li = document.createElement("li");
         li.classList.add("project-item");
-
-
-        const a =document.createElement("a");
+        const a = document.createElement("a");
         a.href = project.link;
         a.textContent = project.name;
         a.classList.add("project-link");
         li.appendChild(a);
         list.appendChild(li);
     });
-
-
     notesContainer.appendChild(clone);
 });
 
+function sortNotes(list, mode) {
+    const copy = [...list];
+    switch (mode) {
+        case "oldest":
+        return copy.sort((a,b) => a.id - b.id);
+        case "title":
+            return copy.sort((a,b) => 
+            a.title.localeCompare(b.title, undefined, {sensitivity: "base"})
+            );
+        case "title-desc":
+        return copy.sort((a,b) =>
+        b.title.localeCompare(a.title, undefined, {sensitivity: "base"}));
+        case "newest":
+        default:
+            return copy.sort((a,b) => b.id - a.id);
+
+    }
+}
+
+
+
+//dark mode shiz
+const darkBtn = document.getElementById("dark-mode-btn");
+const savedTheme = localStorage.getItem("theme") || "light";
+document.body.dataset.theme = savedTheme;
+darkBtn.textContent = savedTheme === "dark" ? "Light" : "Dark";
+
+darkBtn.addEventListener("click", () => {
+    const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+    document.body.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    darkBtn.textContent = next === "dark" ? "Light" : "dark";
+});
 
 loadNotes();
 renderAllNotes();

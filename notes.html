@@ -10,6 +10,11 @@
         <h1>Imole Notes</h1>
         <div class="button-group">
             <button class="btn" id="help-btn" > Shortcuts</button>
+            <button class="btn" id="projects-btn">Projects</button>
+            <button class="btn" id="dark-mode-btn"> Dark </button>
+            <button class="btn" id="export-btn"> Backup</button>
+            <button class="btn" id="import-btn">Restore</button>
+            <input type="file" id="import-input" accept=".json,application/json" hidden>
            <button class="btn" id="create-note-btn"><img src="icons/edit.png">Create notes</button> 
            <button class="btn" id="clear-all-btn">Clear All</button>
         </div>
@@ -47,13 +52,25 @@
 
        <div class="saved-notes-section">
         <h2>Your Saved Notes</h2>
+        <div class="saved-notes-toolbar">
+            <select id="sort-select">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first </option>
+                <option value="title">Title A-Z</option>
+                <option value="title-desc">Title Z-A</option>
+            </select>
+        </div>
         <input type="text" id="search-bar" placeholder="Search by title, tag or text">
         <ul id="saved-notes-list"></ul>
+        <div id="empty-state" class="empty-state"> 
+            <div class="empty-state-title">No notes yet</div>
+            <div class="empty-state-text">Create and then hit save</div>
+        </div>
     
        </div>
-        <div id="toast-container" class="modal"></div>
-        <div id="modal-content">
-            <div class="modal content">
+        <div id="toast-container"></div>
+        <div id="shortcut-modal" class="modal">
+            <div class="modal-content">
                 <span class="close-btn" id="close-modal">&times;</span>
                 <h2>Keyboard Shortcuts</h2>
                 <ul class="shortcut-list">

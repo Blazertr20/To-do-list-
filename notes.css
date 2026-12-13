@@ -538,3 +538,167 @@ kbd {
 .project-link:hover {
     background-color: #dbe0f0;
 }
+
+body[data-theme="dark"] {
+    --base-color: #1a2540;
+    --text-color: #e4e6ed;
+    --input-color: #2a2f3d;
+    background-image: none;
+    background-color: #12161f;
+
+}
+
+body[data-theme="dark"] .input-box {
+    background: #232a38;
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .note-tag-input {
+    background: #1e232d;
+    color: #e4e6ed;
+    border-bottom-color: #3a4152;
+}
+
+body[data-theme="dark"] .note-title-input {
+    background: var(--base-color);
+    color: #fff;
+}
+
+body[data-theme="dark"] #search-bar {
+    background: #232a38;
+    color: #e4e6ed;
+    border-color: #3a4152;
+}
+
+body[data-theme="dark"] #search-bar::placeholder {
+    color: #7a8194;
+}
+
+body[data-theme="dark"] .modal-content {
+    background: #232a38;
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .word-count {
+    color: #b0b6c4;
+}
+
+body[data-theme="dark"] .saved-notes-section h2 {
+    color: #e4e6ed;
+} 
+
+body[data-theme="dark"] .project-list {
+    background-color: #2a2f3d;
+    color: #9fb0e0;
+}
+
+body[data-theme="dark"] .saved-notes-section { 
+    background: #1e232d;
+    color: #e4e6ed;
+
+}
+
+body[data-theme="dark"] #saved-notes-list li {
+    background: #232a38;
+    border-left-color: var(--base-color);
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .empty-state-title {
+color: #cfd3dd;
+}
+
+body[data-theme="dark"] .empty-state-text {
+    color: #8c92a3;
+}
+
+/*blank state stuff*/
+ .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #888;
+    border: none;
+    background: transparent;
+
+ }
+
+ .empty-state-icon {
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 12px;
+    opacity: 0.8;
+ }
+
+ .empty-state-text {
+    font-size: 14px;
+    color: #999;
+    font-style: italic;
+ }
+
+ #export-btn {
+    background-color: #2a7d4f;
+ }
+
+ #export-btn:hover {
+    background-color: #226640;
+ }
+
+ .saved-notes-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: stretch;
+ }
+
+ .saved-notes-toolbar #search-bar {
+    flex: 1;
+    margin-bottom: 0;
+ }
+
+ #sort-select {
+    padding: 12px 15px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    min-width: 160px;
+ }
+
+ #sort-select:focus {
+    border-color: var(--base-color);
+ }
+
+ body[data-theme="dark"] #sort-select {
+    background: #232a38;
+    color: #e4e6ed;
+    border-color: #3a4152;
+ }
+
+ @media (max-width: 768px) {
+    .saved-notes-toolbar {
+        flex-direction: column;
+    }
+ }
+
+ /*Saved n unsaved changes*/
+/*clean means the stuff that's saved in local storage 
+dirty means it's not been saved */
+
+ .note-wrapper.dirty::after {
+    content: " ●";
+    color: #ffb700;
+    font-size: 12px;
+    vertical-align: middle;
+ }
+
+ .note-wrapper.dirty .input-box {
+    box-shadow: insert 0 0 0 2px rgba(255, 183, 0, 0.25);
+ }
+
+ body[data-theme="dark"] .note-wrapper.dirty .input-box {
+    box-shadow: inset 0 0 0 2px rgba(255, 183, 0, 0.35);
+ }
