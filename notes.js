@@ -7,11 +7,27 @@ const clearAllBtn = document.getElementById("clear-all-btn");
 
 
 let notes = [];
-let savedNotes = JSON.parse(localStorage.getItem("myNotes")) || [];
+let savedNotes = (JSON.parse(localStorage.getItem("myNotes")) || []).map(n => ({
+    pinned: false,
+    editedAt: null,
+    ...n,
+}));
+let recentIds = JSON.parse(localStorage.getItem("recentNotes")) || [];
+function saveRecentIds() {
+    localStorage.setItem("recentNotes", JSON.stringify(recentIds));
+}
 
 
 function saveNotes() {
     localStorage.setItem("notes", JSON.stringify(notes));
+}
+
+let _autosaveTimer = null;
+function scheduleAutosave() {
+    clearTimeout(_autosaveTimer);
+    _autosaveTimer = setTimeout(() => {
+        saveNotes();
+    }, 400);
 }
 
 //import-export///
@@ -55,7 +71,11 @@ document.getElementById("import-input").addEventListener("change", (e) => {
                 && typeof n.title === "string"
                 && typeof n.text === "string"
                 && !existingIds.has(n.id);
-            });
+            })
+            .map(n => ({...n, pinned: n.pinned === true,
+                editedAt: n.editedAt || Date.now(),
+            }));
+
             
             if (fresh.length === 0) {
                 showToast("No new notes to restore", true);
@@ -108,6 +128,31 @@ function showToast(message, isError = false) {
     }, 3000);
 }
 
+function showToastUndo(message, onUndo) {
+    const container = document.getElementById("toast-container");
+    const toast = document.createElement("div");
+    toast.classList.add("toast");
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = message;
+    toast.appendChild(textSpan);
+
+    const undoBtn = document.createElement("button");
+    undoBtn.textContent = "Undo";
+    undoBtn.classList.add("toast-undo");
+    undoBtn.onclick = () => {
+        onUndo();
+        toast.remove();
+    };
+    toast.appendChild(undoBtn);
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add("show"), 10);
+    setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
+}
+
 function makeNoteElement(text, index) {
     const clone = noteTemplate.content.cloneNode(true);
     const wrapper = clone.querySelector(".note-wrapper");
@@ -119,7 +164,8 @@ function makeNoteElement(text, index) {
 
     inputBox.innerText = text;
     updateWordCount(inputBox, wordCountEl);
-    wrapper.dataset.lastSaved = noteText;
+    wrapper.dataset.lastSaved = text;
+    wrapper.dataset.index = index;
     wrapper.classList.remove("dirty");
 
 
@@ -127,7 +173,7 @@ function makeNoteElement(text, index) {
     inputBox.addEventListener("input", function() {
         const i = Number(wrapper.dataset.index);
         notes[i].text = inputBox.innerText;
-        saveNotes();
+        scheduleAutosave();
         updateWordCount(inputBox, wordCountEl);
         if(inputBox.innerText === wrapper.dataset.lastSaved) {
             wrapper.classList.remove("dirty");
@@ -146,13 +192,19 @@ function makeNoteElement(text, index) {
         }
 
         const typedTitle = titleInput.value.trim();
-        const noteTitle = typedTitle || "Untitled Note";
+        const noteText = inputBox.innerText;
+
+        const firstLine = noteText.split("\n")[0].trim();
+        const autoTitle = firstLine.length > 40
+        ? firstLine.slice(0, 40) + "…"
+        : firstLine;
+        const noteTitle = typedTitle || autoTitle || "Untitled Note";
 
         let typedTag = tagInput.value.trim();
         if (typedTag !== "" && !typedTag.startsWith("#")) {
             typedTag = "#" + typedTag;
         }
-        const noteText = inputBox.innerText;
+       
         const i =Number(wrapper.dataset.index);
 
         const existing = notes[i]?.savedId
@@ -163,9 +215,11 @@ function makeNoteElement(text, index) {
             existing.title = noteTitle;
             existing.tag = typedTag;
             existing.text = noteText;
+            existing.editedAt = Date.now();
             localStorage.setItem("myNotes", JSON.stringify(savedNotes));
             showToast(`"${noteTitle} has been updated :)) "`);
             renderSavedNotes();
+            wrapper.dataset.lastSaved = noteText;
             wrapper.classList.remove("dirty");
             return;
 
@@ -176,7 +230,9 @@ function makeNoteElement(text, index) {
             id: newId,
             title: noteTitle,
             tag: typedTag,
-            text: noteText
+            text: noteText,
+            pinned: false,
+            editedAt: Date.now(),
         });
 
     
@@ -209,6 +265,71 @@ function updateWordCount(inputBox, wordCountEl) {
     wordCountEl.textContent = words + (words === 1 ? " word" : " words");
 }
 
+function textStats(text) {
+    const trimmed = (text || "").trim();
+    if (!trimmed) return { words: 0, chars:0 };
+    return {
+        words: trimmed.split(/\s+/).length,
+        chars: trimmed.length,
+    };
+}
+
+function renderStats() {
+    const totalNotes = savedNotes.length;
+    const pinnedCount = savedNotes.filter(n => n.pinned).length;
+    const totalWords = savedNotes.reduce((sum, n) => {
+        const t = (n.text || "").trim();
+        return sum + (t ? t.split(/\s+/).length : 0);
+    }, 0);
+    document.getElementById("stat-notes").textContent = totalNotes;
+    document.getElementById("stat-words").textContent = totalWords;
+    document.getElementById("stat-pinned").textContent = pinnedCount;
+}
+
+function renderTagFilter() {
+    const select = document.getElementById("tag-filter");
+    const current = select.value;
+    const tags = [...new Set (
+        savedNotes.map(n => n.tag).filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b));
+
+    while (select.options.length > 1) {
+        select.remove(1);
+    }
+    tags.forEach(tag => {
+        const opt = document.createElement("option");
+        opt.value = tag;
+        opt.textContent = tag;
+        select.appendChild(opt);
+
+    });
+    select.value = tags.includes(current) ? current : "";
+}
+
+async function copyNote(note) {
+    const parts = [note.title];
+    if (note.tag) parts.push(note.tag);
+    parts.push("", note.text);
+    const payload = parts.join("\n").trim();
+
+    try{
+        await navigator.clipboard.writeText(payload);
+        showToast(`Copied "${note.title}"`);
+    } catch (err) {
+        const ta = document.createElement("textarea");
+        ta.value = payload;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand("copy");
+            showToast(`Copied "${note.title}"`);
+        } catch (e) {
+            showToast("Couldn't copy D:", true);
+        }
+        ta.remove();
+    }
+}
+ 
 function renderAllNotes(){
     notesContainer.innerHTML = "";
 
@@ -217,6 +338,16 @@ function renderAllNotes(){
         notesContainer.appendChild(el);
     }
    
+}
+
+function togglePin(id) {
+    const note = savedNotes.find(n => n.id === id);
+    if(!note) return;
+    note.pinned = !note.pinned;
+    localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+    renderSavedNotes(searchBar.value);
+
+    showToast(note.pinned ? `Pinned "${note.title}"` : `Unpinned "${note.title}"`);
 }
 
 
@@ -251,30 +382,31 @@ notesContainer.addEventListener("click", function(e) {
 //loading old notes
 
 function renderSavedNotes(searchTerm = "") {
+    renderTagFilter();
+    renderStats();
     savedNotesList.innerHTML = "";
+    const tagFilter = document.getElementById("tag-filter").value;
     const filteredNotes = savedNotes.filter(note => {
+        if (tagFilter && note.tag !== tagFilter) return false;
         const term = searchTerm.toLowerCase();
         const matchTitle = note.title.toLowerCase().includes(term);
         const matchTag = note.tag ? note.tag.toLowerCase().includes(term) : false;
         const matchText = note.text.toLowerCase().includes(term);
         return matchTitle || matchTag || matchText;
     });
+
     const sortMode = document.getElementById("sort-select").value;
     const sorted = sortNotes(filteredNotes, sortMode);
-
     const emptyState = document.getElementById("empty-state");
     if (filteredNotes.length === 0) {
         savedNotesList.hidden = true;
         emptyState.hidden = false;
         return;
     }
-   savedNotesList.hidden = false;
-   emptyState.hidden = true;
-
-
+    savedNotesList.hidden = false;
+    emptyState.hidden = true;
     sorted.forEach(note => {
-        const li = document.createElement("li");
-
+        const li= document.createElement("li");
         const infoContainer = document.createElement("div");
         infoContainer.style.display = "flex";
         infoContainer.style.alignItems = "center";
@@ -282,21 +414,32 @@ function renderSavedNotes(searchTerm = "") {
         const titleSpan = document.createElement("span");
         titleSpan.textContent = note.title;
         infoContainer.appendChild(titleSpan);
-        
+
         if (note.tag) {
             const tagSpan = document.createElement("span");
-        tagSpan.textContent = note.tag;    
-        tagSpan.classList.add("tag-badge");
-        tagSpan.onclick = () => {
-            searchBar.value = note.tag;
-            renderSavedNotes(note.tag);
-
-        };
-         infoContainer.appendChild(tagSpan);
+            tagSpan.textContent = note.tag;
+            tagSpan.classList.add("tag-badge");
+            tagSpan.onclick = () => {
+                searchBar.value = note.tag;
+                renderSavedNotes(note.tag);
+            };
+            infoContainer.appendChild(tagSpan);
         }
-        
-        li.appendChild(infoContainer);
+
+        const stats = textStats(note.text);
+        const statsSpan = document.createElement("span");
         const btnContainer = document.createElement("div");
+        statsSpan.classList.add("note-stats");
+        statsSpan.textContent = ` . ${stats.words}w . ${stats.chars}c`;
+        infoContainer.appendChild(statsSpan);
+        li.appendChild(infoContainer);
+        const pinBtn = document.createElement("button");
+        pinBtn.textContent = note.pinned ?  "★" : "☆";
+        pinBtn.classList.add("pin-btn");
+        if (note.pinned) pinBtn.classList.add("pinned");
+        pinBtn.title = note.pinned ? "Unpin" : "Pin to top";
+        pinBtn.onclick = () => togglePin(note.id);
+
         const loadBtn = document.createElement("button");
         loadBtn.innerText = "Load";
         loadBtn.classList.add("load-btn");
@@ -306,16 +449,55 @@ function renderSavedNotes(searchTerm = "") {
         deleteBtn.innerText = "X";
         deleteBtn.classList.add("delete-saved-btn");
         deleteBtn.onclick = () => deleteSavedNote(note.id);
+        
+        const copyBtn = document.createElement("button");
+        copyBtn.innerText =  "Copy";
+        copyBtn.classList.add("copy-btn");
+        copyBtn.onclick = () => copyNote(note);
 
+        const dupBtn = document.createElement("button");
+        dupBtn.innerText = "Dup";
+        dupBtn.classList.add("dup-btn");
+        dupBtn.onclick = () => duplicateNote(note.id);
+
+
+        btnContainer.appendChild(pinBtn);
         btnContainer.appendChild(loadBtn);
+        btnContainer.appendChild(copyBtn);
+        btnContainer.appendChild(dupBtn);
         btnContainer.appendChild(deleteBtn);
         li.appendChild(btnContainer);
-
         savedNotesList.appendChild(li);
         
     });
-
 }
+
+function renderRecentNotes() {
+    const container = document.getElementById("recent-list");
+    if (!container) return;
+
+    const recent = recentIds
+    .map(id => savedNotes.find(n => n.id === id))
+    .filter(Boolean);
+    container.innerHTML = "";
+    const section = document.getElementById("recent-section");
+    if(recent.length === 0) {
+        section.hidden = true;
+        return;
+    }
+    section.hidden = false;
+    recent.forEach(note => {
+        const li = document.createElement("li");
+        li.classList.add("recent-item");
+        const link = document.createElement("button");
+        link.classList.add("recent-link");
+        link.textContent = note.title;
+        link.onclick = () => loadNote(note);
+        li.appendChild(link);
+        container.appendChild(li);
+    });
+}
+
 
 //load the notes
 function loadNote(noteObj) {
@@ -340,6 +522,11 @@ function loadNote(noteObj) {
     lastWrapper.classList.remove("dirty");
     saveNotes();
     showToast(`Loaded "${noteObj.title}"!`);
+    recentIds = recentIds.filter(id => id !== noteObj.id);
+    recentIds.unshift(noteObj.id);
+    recentIds = recentIds.slice(0, 5);
+    saveRecentIds();
+    renderRecentNotes();
 }
 
 //delete saved notes 
@@ -349,10 +536,12 @@ function deleteSavedNote(id) {
 
     savedNotes = savedNotes.filter(n => n.id !== id);
     notes.forEach(n => {if (n.savedId === id) n.savedId = null; });
-
+    recentIds = recentIds.filter(x => x!== id);
+    saveRecentIds();
     localStorage.setItem("myNotes", JSON.stringify(savedNotes));
     saveNotes();
     renderSavedNotes();
+    renderRecentNotes();
 
 }
 
@@ -368,19 +557,71 @@ document.getElementById("sort-select").addEventListener("change", (e) => {
     localStorage.setItem("sortMode", e.target.value);
     renderSavedNotes(searchBar.value);
 });
+document.getElementById("tag-filter").addEventListener("change", () => {
+    renderSavedNotes(searchBar.value);
+});
  
 clearAllBtn.addEventListener("click", function() {
-    if(confirm("Are u sure u wanna delete all ur notes, urr not gonna get em back")) {
-        notes = [];
-        savedNotes = [];
-        localStorage.removeItem("notes");
-        localStorage.removeItem("myNotes");
+   if(savedNotes.length === 0 && notes.length === 0) {
+    showToast("Nothing to clear", true);
+    return;
+   }
+   if(!confirm("Are u sure u wanna delete all ur notes, they ain't coming back")) return;
+   const backupNotes = [...notes];
+   const backupSaved = [...savedNotes];
 
-        searchBar.value = "";
-        renderAllNotes();
-        renderSavedNotes();
-        showToast("All ur notes have been deleted");
+   notes = [];
+   savedNotes = [];
+   recentIds = [];
+   saveRecentIds();
+   localStorage.removeItem("notes");
+   localStorage.removeItem("myNotes");
+   searchBar.value = "";
+   renderAllNotes();
+   renderSavedNotes();
+
+
+   showToastUndo("All notes deleted", () => {
+    notes = backupNotes;
+    savedNotes = backupSaved;
+    saveNotes();
+    recentIds = [];
+    saveRecentIds();
+    renderRecentNotes();
+    localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+    renderAllNotes();
+    renderSavedNotes();
+    showToast("Restored!");
+   });
+});
+
+document.getElementById("clear-unpinned-btn").addEventListener("click", function(){
+    const pinned = savedNotes.filter(n => n.pinned);
+    const unpinned = savedNotes.filter(n => !n.pinned);
+    if (unpinned.length === 0) {
+        showToast("No unpinned notes to delete", true);
+        return;
     }
+
+    if(!confirm(`Delete ${unpinned.length} unpinned notes? Pinned notes stay`)) return;
+    const backupSaved = [...savedNotes];
+    savedNotes = pinned;
+    const remainingIds = new Set(pinned.map(n => n.id));
+    notes.forEach(n => {
+        if (n.savedId && !remainingIds.has(n.savedId)) n.savedId = null;
+    });
+    recentIds = recentIds.filter(id => remainingIds.has(id));
+    saveRecentIds();
+    localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+    saveNotes();
+    renderSavedNotes();
+    showToastUndo(`Deleted ${unpinned.length} unpinned notes`, () => {
+        savedNotes = backupSaved;
+        localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+        renderSavedNotes();
+        showToast("Restored!");
+    });
+
 });
 
 //help btn stuff
@@ -402,7 +643,7 @@ document.addEventListener("keydown", (e) => {
         shortcutModal.classList.remove("open");
         return;
     }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n" ) {
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "n") {
         e.preventDefault();
         createBtn.click();
         return;
@@ -413,6 +654,14 @@ document.addEventListener("keydown", (e) => {
             e.preventDefault();
             wrapper.querySelector(".save-note-btn")?.click();
         }
+    }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        const wrapper = document.activeElement?.closest?.(".note-wrapper");
+        if (wrapper) {
+            wrapper.querySelector(".save-note-btn")?.click();
+        }
+        return;
     }
 })
 
@@ -454,21 +703,50 @@ function sortNotes(list, mode) {
     const copy = [...list];
     switch (mode) {
         case "oldest":
-        return copy.sort((a,b) => a.id - b.id);
+        return copy.sort((a, b) => 
+        (Number(b.pinned) - Number(a.pinned)) || (a.id - b.id)
+        );
         case "title":
-            return copy.sort((a,b) => 
-            a.title.localeCompare(b.title, undefined, {sensitivity: "base"})
-            );
+            return copy.sort ((a, b) => 
+            (Number(b.pinned) - Number(a.pinned))
+        || a.title.localeCompare(b.title, undefined, {sensitivity: "base"})
+        );
+
         case "title-desc":
-        return copy.sort((a,b) =>
-        b.title.localeCompare(a.title, undefined, {sensitivity: "base"}));
-        case "newest":
-        default:
-            return copy.sort((a,b) => b.id - a.id);
+            return copy.sort((a, b) => 
+            (Number(b.pinned) - Number(a.pinned))
+        || b.title.localeCompare(a.title, undefined, { sensitivity: "base"}));
+
+        case "newest" :
+            default:
+                return copy.sort((a,b) => 
+                (Number(b.pinned) - Number(a.pinned)) || (b.id - a.id));
+
+        case "edited":
+                return copy.sort((a, b) => 
+                (Number(b.pinned) - Number(a.pinned))
+            || ((b.editedAt || 0) - (a.editedAt || 0)));
 
     }
 }
 
+function duplicateNote(id) {
+    const original = savedNotes.find(n => n.id === id);
+    if (!original) return;
+
+    const copy = {
+        ...original,
+        id: Date.now() + Math.random(), 
+        title: original.title + " (copy)",
+        pinned: false,
+        editedAt: Date.now(),
+    };
+
+    savedNotes.push(copy);
+    localStorage.setItem("myNotes", JSON.stringify(savedNotes));
+    renderSavedNotes(searchBar.value);
+    showToast(`Duplicated "${original.title}"`);
+}
 
 
 //dark mode shiz

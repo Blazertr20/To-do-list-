@@ -17,6 +17,7 @@
             <input type="file" id="import-input" accept=".json,application/json" hidden>
            <button class="btn" id="create-note-btn"><img src="icons/edit.png">Create notes</button> 
            <button class="btn" id="clear-all-btn">Clear All</button>
+           <button class="btn" id="clear-unpinned-btn">Clear Unpinned</button>
         </div>
     <div class="notes-container"></div>
        
@@ -51,14 +52,28 @@
        </template>
 
        <div class="saved-notes-section">
+        <div id="stats-bar" class="stats-bar">
+            <span><strong id="stat-notes">0</strong> notes </span>
+            <span><strong id="stat-words">0</strong> words </span>
+            <span><strong id="stat-pinned">0</strong> pinned </span>
+        </div>
+        <div id="recent-section" class="recent-section" hidden> 
+            <h3>Recently viewed</h3>
+            <ul id="recent-list"></ul>
+        </div>
         <h2>Your Saved Notes</h2>
         <div class="saved-notes-toolbar">
             <select id="sort-select">
+                
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first </option>
+                <option value="edited">Last edited</option>
                 <option value="title">Title A-Z</option>
                 <option value="title-desc">Title Z-A</option>
             </select>
+            <select id="tag-filter">
+                    <option value=""> All tags</option>
+                </select>
         </div>
         <input type="text" id="search-bar" placeholder="Search by title, tag or text">
         <ul id="saved-notes-list"></ul>
@@ -75,7 +90,8 @@
                 <h2>Keyboard Shortcuts</h2>
                 <ul class="shortcut-list">
                     <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd> <span>Save ur current note</span></li>
-                    <li><kbd>Ctrl</kbd> + <kbd>N</kbd> <span>Create a new note</span></li>
+                    <li><kbd>Shift</kbd> + <kbd>N</kbd> <span>Create a new note</span></li>
+                    <li><kbd>Ctrl</kbd> + <kbd>S</kbd> <span>Save ur current note</span></li>
                     <li><kbd>Esc</kbd> <span> Close this menu </span></li>
                 </ul>
             </div>
