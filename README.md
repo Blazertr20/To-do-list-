@@ -22,10 +22,14 @@ My first website and my first attempt at JavaScript. Please be nice, have mercy 
 -notes app
 
 ## Latest Update
--Added the notes app
--You can write notes
--the notes are seperate and can be given titles and tags
--search feature so u can find old notes
+-Notes.. again (i may have hyperfixated :))
+-you can backup notes from local storage and restore them , in case u use a different device
+-Flter system , you can filter by tag , title a-z
+-you can pin notes
+-you can delete all notes
+-note count, pinned count , word count
+-recently used notes
+-dark mode(will be added to all the to-do websites)
 
 ## Some Yap
 I'm someone who was into HTML/CSS from 2022–2023. I entered a robotics competition that has lasted from 2023–2026, working almost exclusively with C++. 
@@ -44,5 +48,6 @@ She is my frustration baby but we love her regardless :))  (if my site dosen't w
 -Todo format/login+Signup:  https://youtu.be/bVl5_UdcAy0?si=vsAqLdkGjRaatkfY
 -Border css: https://maxbittker.github.io/broider/
 -Quiz inspo : https://www.youtube.com/watch?v=PBcqGxrr9g8&t=99s
+-Notes: https://youtu.be/n3U4jFbp05M?si=VQsBQfIV6xUSQqUS
 
 Still learning, still improving! :))
