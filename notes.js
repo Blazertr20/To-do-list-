@@ -17,6 +17,96 @@ function saveRecentIds() {
     localStorage.setItem("recentNotes", JSON.stringify(recentIds));
 }
 
+const TEMPLATES = {
+    study: {
+        title: "Cornell Notes - " + new Date().toLocaleDateString(),
+        tag: "#cornell",
+        body: 
+    `Date: ${new Date().toLocaleDateString()}
+    Topic: 
+
+    ____________________________________
+    
+    CUES / QUESTIONS  |  NOTES
+    ____________________________________
+                       
+                       |
+                       |
+                       |
+
+    _____________________________________
+
+    SUMMARY:
+
+    _____________________________________
+    `
+    },
+    meeting: {
+        title: "Meeting - " + new Date().toLocaleDateString(),
+        tag: "#meeting",
+        body: "Attending:\n- \n\nAgenda:\n- \n\nNotes:\n\n\nAction items:\n- [ ]"
+    }, 
+ outline: {
+        title: "Outline - " + new Date().toLocaleDateString(),
+        tag: "#outline",
+        body:
+`I. Main Topic 
+  A. Subtopic
+    1. blahhh
+    2. blehhh
+         a. Sub-blehhh
+         b. Sub-blahhh
+
+ II. Main topic
+  A. Subtopic
+    1. wawa
+    2. wawa 
+
+III. Main Topic
+   A. Subtopic
+    1. tch tch
+    2. still got it
+
+`
+
+    },
+
+    mindmap: {
+        title: "Mind Map -" + new Date().toLocaleDateString(),
+        tag: "#mindmap",
+        body: 
+
+     `   
+                       [__________________]
+                       |                  |
+                       |   CENTRAL IDEA   |
+                       |                  |
+                       [__________________]
+                                 |
+                                 |
+                                 |
+        ________________________________________________
+        |                                               |
+        |                                               |
+        v                                               v
+    [__________________]                        [__________________]    
+    | Branch Idea 1    |                        |  Branch Idea 2   |
+    [__________________]                        [__________________]
+               |                                            |
+               |                                            |
+           ________                                     __________
+           |       |                                    |         |
+           v       v                                    v         v
+        sub        sub                                 sub        sub
+
+    Connections 
+    -
+    -
+    -
+    `
+    }
+
+};
 
 function saveNotes() {
     localStorage.setItem("notes", JSON.stringify(notes));
@@ -159,6 +249,7 @@ function makeNoteElement(text, index) {
     const inputBox = clone.querySelector(".input-box");
     const saveBtn = clone.querySelector(".save-note-btn");
     const titleInput = clone.querySelector(".note-title-input");
+    const fsBtn = clone.querySelector(".fullscreen-btn");
     const tagInput = clone.querySelector(".note-tag-input");
     const wordCountEl = clone.querySelector(".word-count");
 
@@ -183,7 +274,16 @@ function makeNoteElement(text, index) {
         
     });
 
-   
+    fsBtn.addEventListener("click", () => {
+        const isFull = wrapper.classList.contains("fullscreen");
+        document.querySelectorAll(".note-wrapper.fullscreen")
+         .forEach(w => w.classList.remove("fullscreen"));
+         if(!isFull) {
+            wrapper.classList.add("fullscreen");
+            inputBox.focus();
+         }
+    });
+
 // save ur notes
     saveBtn.addEventListener("click", function() {
         if(inputBox.innerText.trim() == "") {
@@ -234,6 +334,8 @@ function makeNoteElement(text, index) {
             pinned: false,
             editedAt: Date.now(),
         });
+
+        
 
     
         localStorage.setItem("myNotes", JSON.stringify(savedNotes));
@@ -640,8 +742,13 @@ shortcutModal.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
     if(e.key === "Escape") {
+       if (shortcutModal.classList.contains("open")) {
         shortcutModal.classList.remove("open");
         return;
+       }
+       document.querySelectorAll(".note-wrapper.fullscreen")
+       .forEach(w => w.classList.remove("fullscreen"));
+       return;
     }
     if (e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "n") {
         e.preventDefault();
@@ -748,6 +855,41 @@ function duplicateNote(id) {
     showToast(`Duplicated "${original.title}"`);
 }
 
+//template stuff
+
+const templateBtn = document.getElementById("template-btn");
+const templateMenu = document.getElementById("template-menu");
+
+templateBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    templateMenu.hidden = !templateMenu.hidden;
+});
+
+templateMenu.addEventListener("click", (e) => {
+    const tplKey = e.target.dataset.template;
+    if (!tplKey) return;
+    const tpl = TEMPLATES[tplKey];
+    if (!tpl) return;
+    notes.push({ text: tpl.body });
+    renderAllNotes();
+    const allWrappers = notesContainer.querySelectorAll(".note-wrapper");
+    const last = allWrappers[allWrappers.length - 1];
+
+    last.querySelector(".note-title-input").value = tpl.title;
+    last.querySelector(".note-tag-input").value = tpl.tag;
+    last.querySelector(".input-box").focus();
+    saveNotes();
+    templateMenu.hidden = true;
+
+
+});
+
+document.addEventListener("click", (e) => {
+    if (templateMenu.hidden) return;
+    if (templateMenu.contains(e.target)) return;
+    if (templateBtn.contains(e.target)) return;
+    templateMenu.hidden = true;
+});
 
 //dark mode shiz
 const darkBtn = document.getElementById("dark-mode-btn");

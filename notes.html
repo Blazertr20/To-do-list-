@@ -16,9 +16,25 @@
             <button class="btn" id="import-btn">Restore</button>
             <input type="file" id="import-input" accept=".json,application/json" hidden>
            <button class="btn" id="create-note-btn"><img src="icons/edit.png">Create notes</button> 
+
+
+           <div class="dropdown">
+            <button class="btn" id="template-btn">Note Templates</button>
+            <div id="template-menu" class="template-menu" hidden>
+                <button data-template="study">Cornell Method</button>
+                <button data-template="meeting">Meeting</button>
+                <button data-template="outline">Outline</button>
+                <button data-template="mindmap">Mindmap</button>
+            </div>
+           </div>
+
            <button class="btn" id="clear-all-btn">Clear All</button>
            <button class="btn" id="clear-unpinned-btn">Clear Unpinned</button>
+           </div>
         </div>
+
+    
+
     <div class="notes-container"></div>
        
 
@@ -33,7 +49,7 @@
                 <button class="save-note-btn">Save Note</button>
             </div>
             </div>
-            
+            <button class="fullscreen-btn" title="Fullscreen">Fullscreen</button>
             <img src="icons/delete.png" alt="delete" class="delete-btn">
         </div>
        </template>

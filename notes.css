@@ -203,6 +203,9 @@ body {
     justify-content: space-between;
 }
 
+
+
+
 .load-btn {
     background-color: var(--base-color);
 }
@@ -377,6 +380,7 @@ body {
     display: flex;
     gap: 15px;
     margin: 30px 0;
+    
 }
 
 .button-group .btn {
@@ -725,8 +729,8 @@ dirty means it's not been saved */
  }
 
  .pin-btn {
-    background-color: transparent;
-    color: #888;
+    background-color: #6c83d8;
+    color: #7c6363;
     font-size: 18px;
     padding: 5px 8px;
     border: none;
@@ -742,10 +746,13 @@ dirty means it's not been saved */
 
  .pin-btn.pinned {
     color: #ffb700;
+    background-color: var(--base-color);
+    
  }
 
  body[data-theme="dark"] .pin-btn {
-    color: #8c92a3;
+    color: #e4e6ed;
+    background-color: #2a3556;
  }
 
  body[data-theme="dark"] .pin-btn:hover,
@@ -869,8 +876,161 @@ dirty means it's not been saved */
     color: var(--base-color);
     cursor: pointer;
     font-family: inherit;
-    transition: 0.15s;
     max-width: 200px;
     overflow: hidden;
     white-space: nowrap;
+ }
+
+ /*fullscreen shiz*/
+ .note-wrapper.fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    max-width: none;
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    margin: 0;
+    border-width: 0;
+    background: var(--input-color);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+
+ }
+
+ .note-wrapper.fullscreen .input-box {
+    flex: 1;
+    min-height: 0;
+    padding: 30px 40px 40px 40px;
+    border-radius: 0;
+ }
+
+ .note-wrapper.fullscreen .note-title-input,
+ .note-wrapper .fullscreen .note-tag-input {
+    border-radius: 0;
+ }
+
+ .note-wrapper .fullscreen .note-footer {
+    padding: 15px 40px;
+    background: var(--input-color);
+    position: sticky;
+    bottom: 0;
+ }
+
+ .note-wrapper.fullscreen .fullscreen-btn {
+    position: fixed;
+    top: 15px;
+    right: 60px;
+    z-index: 510;
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    border-radius: 50%;
+    align-items: center;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    justify-content: center;
+    font-size: 18px;
+
+ }
+
+ .note-wrapper.fullscreen .delete-btn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    bottom: auto;
+    z-index: 510;
+    background: rgba(0,0,0,0.4);
+    border-radius: 50%;
+    padding: 6px;
+    width: 34px;
+    height: 34px;
+ }
+
+ .fullscreen-btn {
+    position: absolute;
+    top: 25px;
+    right: 55px;
+    width: auto;
+    height: auto;
+    padding: 4px 10px;
+    background: transparent;
+    color: #fff;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+    z-index: 10;
+    line-height: 1;
+    opacity: 0.6;
+    
+ }
+
+ .fullscreen-btn:hover {
+    opacity: 1;
+ }
+
+ /*template styling*/
+
+ .dropdown {
+    position: relative;
+ }
+
+
+
+ .template-menu {
+    top: calc(100% + 8px);
+    left: 0;
+    position: absolute;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 220px;
+    margin-top: 8px;
+ }
+
+ .template-menu button {
+    text-align: left;
+    padding: 10px 14px;
+    margin: 0;
+    background: transparent;
+    color: #333;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+
+ }
+
+ template-menu button:hover {
+    background: #f0f0f0;
+    color: #333;
+ }
+
+ .template-menu[hidden] {
+    display: none !important;
+ }
+
+ body[data-theme="dark"] .template-menu {
+    background: #232a38;
+    border-color: #3a4152;
+ }
+
+ body[data-theme="dark"] .template-menu button {
+    color: #e4e6ed;
+ }
+
+ body[data-theme="dark"] .template-menu button:hover {
+    background: #2a2f3d;
  }
