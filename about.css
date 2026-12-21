@@ -114,3 +114,69 @@ padding: 1.5rem;
     }
 }
 
+.dark-mode {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: "American Typewriter", serif;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    background-color: var(--accent-color);
+    color: #fff;
+    z-index: 3000;
+}
+
+.dark-mode:hover {
+    background-color: var(--accent-color);
+    transform: translateY(-2px);
+
+}
+
+body[data-theme="dark"] {
+    background-image: none;
+    background-color: #12161f;
+}
+
+body[data-theme="dark"] .container {
+    background-color: #1e232d;
+    color: #e4e6ed;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+body[data-theme="dark"] .h1 {
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .intro {
+    color: #cfd3dd;
+}
+
+body[data-theme="dark"] .weblink {
+    background: #232a38;
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .weblink a {
+    background: #232a38;
+    color: #e4e6ed;
+    border-color: #4a5fc4;
+
+}
+
+body[data-theme="dark"] .weblink a:hover {
+    background: #34416b;
+    color: #fff;
+}
+
+body[data-theme="dark"] .dark-mode {
+    background-color: #e4e6ed;
+    color: #12161f;
+}
+
+body[data-theme="dark"] .dark-mode:hover {
+    background-color: #fff;
+}

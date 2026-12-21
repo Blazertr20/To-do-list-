@@ -338,3 +338,99 @@ ul li .delete-btn:hover {
 
 }
 
+/*Dark mode shiz lord pls help me*/
+
+.dark-mode {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  font-family: "American Typewriter", serif;
+  border-radius: 30px;
+  border: none;
+  cursor: pointer;
+  background-color: var(--base-color);
+  color: #fff;
+  z-index: 3000;
+
+}
+
+.dark-mode:hover {
+  background-color: var(--accent-color);
+  transform: translateY(-2px);
+
+}
+
+body[data-theme="dark"] {
+  background-image: none;
+  background-color: #12161f;
+
+}
+
+body[data-theme="dark"] .todo-app {
+ background: #1e232d;
+ color: #e4e6ed;
+ box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+
+}
+
+body[data-theme="dark"] .todo-app h1 {
+  color: #9fb0e0;
+
+}
+
+body[data-theme="dark"] .row {
+  background: #232a38;
+}
+
+body[data-theme="dark"] input {
+  color: #e4e6ed;
+}
+
+body[data-theme="dark"] input::placeholder {
+  color: #7a8194;
+
+}
+
+body[data-theme="dark"] ul li {
+  color: #e4e6ed;
+
+}
+
+body[data-theme="dark"] ul li.checked {
+  color: #6b7280;
+
+}
+
+body[data-theme="dark"] ul li .delete-btn {
+  color: #8c92a3;
+
+}
+
+body[data-theme="dark"] ul li .delete-btn:hover {
+  background: #2a2f3d;
+  color: #ff8a95;
+}
+
+body[data-theme="dark"] .todo-page p a,
+body[data-theme="datk"] .body.todo-page p a {
+  color: #9fb0e0;
+
+}
+
+body[data-theme="dark"] p {
+  color: #cfd3dd;
+
+}
+
+body[data-theme="dark"] .dark-mode {
+  background-color: #e4e6ed;
+  color: #12161f;
+
+}
+
+body[data-theme="dark"] .dark-mode:hover {
+  background-color: #fff;
+}

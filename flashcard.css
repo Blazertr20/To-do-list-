@@ -379,3 +379,150 @@ button:active { transform: scale(0.95);}
     border-radius: 9px;
     z-index: 2000;
 }
+
+/*dark mode stuff, save me from css hell, like i love making pretty sites n color purple but even i get tired of css yk*/
+
+.dark-mode {
+position: fixed;
+top: 20px;
+right: 20px;
+padding: 8px 16px;
+font-size: 14px;
+font-weight: bold;
+font-family: "American Typewriter", serif;
+border-radius: 30px;
+border: none;
+cursor: pointer;
+background-color: var(--base-color);
+color: #fff;
+z-index: 3000;
+
+}
+
+.dark-mode:hover {
+    background-color: var(--accent-color);
+    transform: translateY(-2px);
+
+}
+
+body[data-theme="dark"] {
+    background-image: none;
+    background-color: #12161f;
+
+}
+
+body[data-theme="dark"] .flashcard-container {
+    background-color: #1e232d;
+    color: #e4e6ed;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+
+}
+
+body[data-theme="dark"] .flashcard-container h2,
+body[data-theme="dark"] #results-screen h2,
+body[data-theme="dark"] #saved-decks h3 {
+    color: #9fb0e0;
+}
+
+body[data-theme="dark"] #quiz-title-input,
+body[data-theme="dark"] #new-question,
+body[data-theme="dark"] #new-answer {
+    background: #232a38;
+    color: #e4e6ed;
+    border-color: #3a4152;
+
+}
+
+body[data-theme="dark"] #quiz-title-input::placeholder,
+body[data-theme="dark"] #new-question::placeholder,
+body[data-theme="dark"] #new-answer::placeholder {
+    color: #7a8194;
+}
+
+body[data-theme="dark"] #quiz-title-input {
+    border-color: var(--accent-color);
+}
+
+body[data-theme="dark"] #Card-list {
+    border-top-color: #3a4152;
+}
+
+body[data-theme="dark"] #Card-list li {
+    background: #232a38;
+    color: #e4e6ed;
+    border-left-color: var(--accent-color);
+}
+
+body[data-theme="dark"] #saved-decks {
+    border-top-color: #3a4152;
+}
+
+body[data-theme="dark"] #saved-decks-list li {
+    background: #232a38;
+    color: #e4e6ed;
+    border-left-color: #4caf50;
+}
+
+body[data-theme="dark"] .flashcard .front {
+    background: linear-gradient(135deg, #232a38, #2d3547);
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .flashcard .back {
+    background: linear-gradient(135deg, #1e2e22, #263a2b);
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .flashcard div a {
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] #card-progress,
+body[data-theme="dark"] #flip-timer {
+    color: #9fb0e0;
+}
+
+body[data-theme="dark"] #ressults-text {
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .study-stats {
+    background: #232a38;
+}
+
+body[data-theme="dark"] .stat-row {
+    color: #cfd3dd;
+}
+
+body[data-theme="dark"] .stat-row strong {
+    color: #9fd3dd;
+}
+
+body[data-theme="dark"] .results-back-btn {
+    color: #9fb0e0;
+    border-color: #9fb0e0;
+
+}
+
+body[data-theme="dark"] .delete-btn:hover {
+    background: #3a1a1f;
+    color: #ff8a95;
+}
+
+body[data-theme="dark"] .home-btn {
+    background: #232a38;
+    color: #e4e6ed;
+}
+
+body[data-theme="dark"] .home-btn:hover {
+    background: var(--accent-color);
+}
+
+body[data-theme="dark"] .dark-mode {
+    background-color: #e4e6ed;
+    color: #12161f;
+}
+
+body[data-theme="dark"] .dark-mode:hover {
+    background-color: #fff;
+}
