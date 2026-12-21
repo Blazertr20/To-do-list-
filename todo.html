@@ -15,7 +15,7 @@
 </head>
  <body class="todo-page">
     <button id="dark-mode-btn" class="dark-mode"> dark </button>
-<element class="frills">
+ <div class="frills">
 
  
      <div class="todo-app">
@@ -26,19 +26,52 @@
                 To-Do list
                 <img src="icons/sticky-note.png" alt="Sticky note" width="60">
             </h1>
+         <div class="row">
+            <input type="text" id="input-box" placeholder="Add your text">
+            <input type="date" id="due-date">
+            <button onclick="addTask()">Add</button>
+         </div>
 
-            <div class="row">
-                <input type="text" id="input-box" placeholder="Add your text">
-                <button onclick="addTask()">Add</button>
-            </div>
-
+         <div class="controls-row">
+             <select id="priority-select">
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+            </select>
+            <select id="sort-select" class="sort-select">
+                <option value="manual">Manual (drag to place)</option>
+                <option value="due"> Due date (which due date is gonna cook u first)</option>
+                <option value="priority">Priority (most important first)</option>
+                <option value="alpha">Alphabetical order</option>
+            </select>
+         </div>
+        <input type="text" id="search-input" placeholder="Searching ur tasks..." class="search-input">
             <ul id="list-container">
+                <p id="empty-state" class="empty-state"> Nothing here yet, jst one small step at a time</p>
                <!-- Tasks will show here -->
             </ul>
+         <p id="task-stats"> 0 tasks . 0 done</p>
+        <div class="progress-wrap"><div id="progress-bar"></div></div>
+       
+        
+        <div class="filter-tabs">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="active">Active</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+        </div>
+        <div class="actions-row">
+        <button id="export-btn">Backup</button>
+        <button id="import-btn">Restore</button>
+        <input type="file" id="import-input" accept=".json" hidden>
 
+        <button id="clear-completed">Clear completed</button>
+        <button id="reset-progress"> Reset progress</button>
+       </div>
 
         </div>
-       
+
+        
     </div>
  <p class="pomodoro-link"> Pomodoro timer: <a href="pomodoro.html"> Open Pomodoro Timer</a> </p>
  <p class="quiz-link">Wanna make a quiz to help you study? :<a href ="quizlet.html">Open quiz maker</a></p>
@@ -46,7 +79,7 @@
  <p class="Notes-link">Note taker cuz why not: <a href="notes.html">Open note taker</a> </p>
 <p class="about-blazer">Wanna know about the dev, or what they may be working on? <a href="about.html">Learn more</a> </p>
 
-</element>
+</div>
 </body>
 
   
